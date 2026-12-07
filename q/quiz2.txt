@@ -1,0 +1,58 @@
+1. c 
+2. d
+3. a
+4. c
+5. c
+ 
+CREATE DATABASE quiz2;
+
+CREATE TABLE movie(
+	mID INTEGER PRIMARY KEY,
+	title VARCHAR(50),
+	year INTEGER,
+	director VARCHAR(50)
+); 
+
+CREATE TABLE reviewer(
+	rID INTEGER PRIMARY KEY,
+	name VARCHAR(50)
+);
+
+CREATE TABLE rating(
+	rID INTEGER NOT NULL,
+	mID INTEGER NOT NULL,
+	stars INTEGER,
+	ratingDate DATE
+); 
+
+-- 6
+
+
+SELECT m.title, AVG(r.stars) FROM movie m
+INNER JOIN rating r ON m.mID = r.mID
+GROUP BY m.mID ORDER BY AVG(r.stars) DESC, m.title ASC;
+-- 7
+
+SELECT m.title,MIN(r.stars) FROM movie m
+INNER JOIN rating r ON m.mID = r.mID
+GROUP BY m.mID ORDER BY m.title ASC;
+
+-- 8
+
+SELECT rev.name FROM reviewer rev
+INNER JOIN rating r ON rev.rID = r.rID
+WHERE ratingDate IS NULL;
+
+-- 9
+
+CREATE MATERIALIZED VIEW tempview AS SELECT m.title FROM movie m
+LEFT JOIN rating r ON m.mID = r.mID
+WHERE r.mID IS NULL;
+
+SELECT * FROM tempview;
+
+-- 10
+
+CREATE ROLE temprole LOGIN;
+
+GRANT SELECT, UPDATE ON tempview TO temprole;
